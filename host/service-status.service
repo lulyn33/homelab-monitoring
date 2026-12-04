@@ -1,0 +1,6 @@
+[Unit]
+Description=Write service status for node_exporter
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/service-status.sh
