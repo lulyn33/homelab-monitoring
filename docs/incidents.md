@@ -19,3 +19,9 @@ Alerts are evaluated by Prometheus every 1 minute. Email delivery is not set up 
 - Action: Python process holding about 5 GB of the 8 GB RAM for 120s.
 - Detection: memory reached about 83%; HighMemory went Pending, past the 75% threshold.
 - Fix: process exited on its own and the memory was freed.
+
+## 4. Room sensor unplugged
+- Action: unplugged the Arduino's USB cable.
+- Detection: `room_sensor_last_update_seconds` stopped changing. RoomSensorStale went Firing after about 3-4 minutes (2 min threshold, 1 min `for`, 1 min evaluation interval).
+- Fix: plugged the cable back in. The bridge service retries every 5s and reconnected without manual action.
+- Note: detection is slow by design, to avoid alerts on short USB glitches. Lower the threshold if faster detection is needed.

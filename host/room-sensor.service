@@ -1,0 +1,13 @@
+[Unit]
+Description=Arduino room sensor to Prometheus textfile
+After=network.target
+
+[Service]
+User=luu
+SupplementaryGroups=dialout
+ExecStart=/usr/bin/python3 /usr/local/bin/room-sensor.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

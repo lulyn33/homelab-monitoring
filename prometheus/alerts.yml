@@ -32,3 +32,11 @@ groups:
           severity: warning
         annotations:
           summary: "Less than 15% disk space free on {{ $labels.instance }}"
+
+      - alert: RoomSensorStale
+        expr: time() - room_sensor_last_update_seconds > 120 or absent(room_sensor_last_update_seconds)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No room sensor reading for over 2 minutes"
