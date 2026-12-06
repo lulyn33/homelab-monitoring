@@ -63,6 +63,11 @@ services:
     restart: unless-stopped
     command:
       - --config.file=/etc/blackbox/blackbox.yml
+    # Public DNS, so the probe takes the visitor's path through Funnel. The
+    # host's MagicDNS answer (the Dell's tailnet IP) is refused from a container.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
 
