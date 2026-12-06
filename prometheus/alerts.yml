@@ -1,0 +1,34 @@
+groups:
+  - name: homelab
+    rules:
+      - alert: NginxDown
+        expr: node_service_up{service="nginx"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "nginx is not running on {{ $labels.instance }}"
+
+      - alert: HighCpu
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 75
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU above 75% on {{ $labels.instance }}"
+
+      - alert: HighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 75
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory above 75% on {{ $labels.instance }}"
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 < 15
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Less than 15% disk space free on {{ $labels.instance }}"
