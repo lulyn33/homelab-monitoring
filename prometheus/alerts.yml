@@ -40,3 +40,28 @@ groups:
           severity: warning
         annotations:
           summary: "No room sensor reading for over 2 minutes"
+
+      - alert: PortfolioDown
+        expr: probe_success{job="portfolio"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Portfolio site is not reachable at {{ $labels.instance }}"
+          description: "The public HTTPS check through Tailscale Funnel has failed for 2 minutes. Check the portfolio containers (docker compose ps in /opt/portfolio) and `tailscale funnel status`."
+
+      - alert: PortfolioProbeMissing
+        expr: absent(probe_success{job="portfolio"}) or up{job="blackbox"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The portfolio check itself is not running (blackbox exporter down or not scraped)"
+
+      - alert: PortfolioCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job="portfolio"} - time() < 7 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "The portfolio HTTPS certificate expires in less than 7 days"
