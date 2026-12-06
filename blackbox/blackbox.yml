@@ -1,0 +1,11 @@
+modules:
+  # The public portfolio page must answer 200 over valid HTTPS.
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      fail_if_not_ssl: true
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: true

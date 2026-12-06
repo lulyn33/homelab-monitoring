@@ -1,0 +1,41 @@
+# Run with: promtool test rules prometheus/tests/portfolio_test.yml
+rule_files:
+  - ../alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # Site goes down at minute 5: Pending for 2 minutes, then Firing.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="portfolio", instance="https://example.ts.net/healthz"}'
+        values: '1 1 1 1 1 0 0 0 0 0'
+      - series: 'up{job="blackbox", instance="blackbox:9115"}'
+        values: '1x9'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: PortfolioDown
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: PortfolioDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: portfolio
+              instance: https://example.ts.net/healthz
+            exp_annotations:
+              summary: "Portfolio site is not reachable at https://example.ts.net/healthz"
+              description: "The public HTTPS check through Tailscale Funnel has failed for 2 minutes. Check the portfolio containers (docker compose ps in /opt/portfolio) and `tailscale funnel status`."
+      - eval_time: 8m
+        alertname: PortfolioProbeMissing
+        exp_alerts: []
+
+  # A short blip (one failed probe) must not alert.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="portfolio", instance="https://example.ts.net/healthz"}'
+        values: '1 1 0 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PortfolioDown
+        exp_alerts: []

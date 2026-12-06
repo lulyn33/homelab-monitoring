@@ -22,12 +22,14 @@ flowchart LR
 
     subgraph Docker
         NE --> P[Prometheus<br/>+ alert rules]
+        BB[blackbox_exporter] --> P
         AL --> LK[Loki]
         P --> G[Grafana]
         LK --> G
     end
 
     G -- Tailscale --> U[Laptop / phone<br/>anywhere]
+    BB -- HTTPS probe --> W[Portfolio site<br/>public, via Tailscale Funnel]
 ```
 
 | Component | Role |
@@ -35,6 +37,7 @@ flowchart LR
 | Prometheus | Stores metrics for 30 days and evaluates the alert rules |
 | node_exporter | Host metrics (CPU, memory, disk, network) and the textfile collector |
 | Grafana | Dashboards, provisioned from this repo |
+| blackbox_exporter | Checks the public portfolio site over HTTPS every 15 seconds, the same path a visitor uses |
 | Loki + Alloy | Centralized logs: nginx access and error logs, auth, kernel and service logs from the systemd journal |
 | `service-status.sh` | systemd timer, writes the status of nginx, ssh, and docker every 15 seconds |
 | `room-sensor.py` | Reads the Arduino over USB serial and writes temperature and humidity metrics |
@@ -47,6 +50,7 @@ flowchart LR
 - Status of nginx, ssh, and docker
 - nginx access and error logs, authentication (including failed `sudo`), kernel messages
 - Room temperature and humidity, and whether the sensor is still sending data
+- The public portfolio site: up or down, response time, HTTP status, certificate expiry
 
 ## Alert rules
 
@@ -59,6 +63,11 @@ Defined in [`prometheus/alerts.yml`](prometheus/alerts.yml).
 | HighMemory | Memory above 75% for 1 minute |
 | LowDiskSpace | Less than 15% free on `/` for 1 minute |
 | RoomSensorStale | No sensor reading for over 2 minutes |
+| PortfolioDown | Public portfolio check failing for 2 minutes |
+| PortfolioProbeMissing | The portfolio check itself is not running for 5 minutes |
+| PortfolioCertExpiringSoon | Portfolio HTTPS certificate expires in under 7 days |
+
+The portfolio rules have unit tests: `promtool test rules prometheus/tests/portfolio_test.yml`.
 
 ## Failure testing
 
@@ -106,10 +115,12 @@ sudo systemctl enable --now service-status.timer room-sensor
 docker compose up -d
 ```
 
+The portfolio check probes the Dell's Funnel address, https://luu-dell-xubuntu.tail325320.ts.net/. If that address changes, update it in `prometheus/prometheus.yml` and run `docker compose restart prometheus`.
+
 `room-sensor.service` runs as the user `luu`. Change `User=` to your own username first.
 
 Then open:
-- Grafana: `http://<host>:3000` (dashboards are in the **Homelab** folder)
+- Grafana: `http://<host>:3000` (dashboards are in the **Homelab** folder, including **Portfolio site**)
 - Prometheus alerts: `http://<host>:9090/alerts`
 
 ## Known limitations

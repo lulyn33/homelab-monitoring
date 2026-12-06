@@ -14,3 +14,23 @@ scrape_configs:
       - targets: ["host.docker.internal:9100"]
         labels:
           instance: luu-dell-xubuntu
+
+  # Checks the public portfolio through Tailscale Funnel, the same way a visitor
+  # reaches it (`tailscale funnel status` on the Dell shows the address).
+  - job_name: portfolio
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["https://luu-dell-xubuntu.tail325320.ts.net/"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: blackbox
+    static_configs:
+      - targets: ["blackbox:9115"]
