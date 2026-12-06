@@ -16,14 +16,13 @@ scrape_configs:
           instance: luu-dell-xubuntu
 
   # Checks the public portfolio through Tailscale Funnel, the same way a visitor
-  # reaches it. Replace the hostname with the Dell's Funnel address
-  # (run `tailscale funnel status` on the Dell to see it).
+  # reaches it (`tailscale funnel status` on the Dell shows the address).
   - job_name: portfolio
     metrics_path: /probe
     params:
       module: [http_2xx]
     static_configs:
-      - targets: ["https://luu-homelab.TAILNET.ts.net/"]
+      - targets: ["https://luu-dell-xubuntu.tail325320.ts.net/"]
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

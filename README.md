@@ -115,7 +115,7 @@ sudo systemctl enable --now service-status.timer room-sensor
 docker compose up -d
 ```
 
-The portfolio check needs the Dell's Funnel address. Replace `luu-homelab.TAILNET.ts.net` in `prometheus/prometheus.yml` with the address that `tailscale funnel status` shows, then run `docker compose restart prometheus`.
+The portfolio check probes the Dell's Funnel address, https://luu-dell-xubuntu.tail325320.ts.net/. If that address changes, update it in `prometheus/prometheus.yml` and run `docker compose restart prometheus`.
 
 `room-sensor.service` runs as the user `luu`. Change `User=` to your own username first.
 
